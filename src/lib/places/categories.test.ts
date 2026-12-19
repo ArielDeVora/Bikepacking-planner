@@ -57,6 +57,16 @@ beforeEach(() => {
 });
 
 describe('place categories', () => {
+  it('shows Other again when the category that replaced it is gone', () => {
+    const misc = create('Misc');
+    commands.run(replaceCategoriesCommand(store, { other: misc }, 'replace')!);
+    expect(allCategories(store, t).map((c) => c.id)).not.toContain('other');
+    commands.run(deleteCategoryCommand(store, misc, 'delete'));
+    store.apply([poi('d', { category: 'other' })], 'load');
+    expect(allCategories(store, t).map((c) => c.id)).toContain('other');
+    expect(categoryPlaces(store, 'other').map((p) => p.id)).toEqual(['d']);
+  });
+
   it('lists the built-in categories, then custom ones in the order they were made', () => {
     const first = create('Hot springs');
     const second = create('Monasteries');

@@ -14,7 +14,8 @@ export const RELEASES: Release[] = [
     id: '2026-12-19',
     title: 'Clearing out imported places',
     items: [
-      'Every place now shows up in its category in the Places list, even in a trip with hundreds of them. Click a category’s name to select all its places, then “Delete” in the card on the right.',
+      'Every place now shows up in its category in the Places list, even in a trip with hundreds of them or when the category that replaced Other was deleted. Click a category’s name to select all its places, then “Delete” in the card on the right.',
+      'With a filter on (status, “Added by”, search), clicking a category selects only the places the list shows.',
       'Deleting a route whose file came with waypoints now offers to delete those places too (the ones nobody put in a category or gave a status).',
     ],
   },

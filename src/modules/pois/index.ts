@@ -321,11 +321,13 @@ export default defineModule({
     const removeShortcut = shortcuts.add({ keys: KEYS.addPlace, label: t('poi.add'), run: toggleAdd });
     /**
      * Selects a category (a custom one opens its card; a built-in one selects its places) and
-     * brings its places into view if some are off screen.
+     * brings its places into view if some are off screen. With `only` (the places the list's
+     * filters leave), just those places are selected.
      */
-    const focusCategory = (id: string) => {
-      const places = categoryPlaces(store, id);
-      selection.set(store.get(id, 'poiFolder') ? [id] : places.map((p) => p.id));
+    const focusCategory = (id: string, only?: string[]) => {
+      const keep = only && new Set(only);
+      const places = categoryPlaces(store, id).filter((p) => !keep || keep.has(p.id));
+      selection.set(store.get(id, 'poiFolder') && !keep ? [id] : places.map((p) => p.id));
       if (!places.length) return;
       const bounds = new LngLatBounds();
       for (const p of places) bounds.extend(p.lngLat);

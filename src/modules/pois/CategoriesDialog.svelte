@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { POI_CATEGORIES, POI_CATEGORY_ORDER } from '../../config/pois';
   import type { ModuleContext } from '../../core/module';
-  import { customCategories, iconPath, replaceCategoriesCommand, replacements, suggestReplacement } from '../../lib/places/categories';
+  import { customCategories, iconPath, isBuiltIn, replaceCategoriesCommand, replacements, suggestReplacement } from '../../lib/places/categories';
   import Icon from '../../lib/ui/Icon.svelte';
   import type { PoiCategory } from '../../model/types';
 
@@ -10,7 +10,8 @@
   const { t, store, commands, ui } = untrack(() => ctx);
 
   const custom = customCategories(store).map((f) => ({ id: f.id, name: f.name || t('category.untitled'), color: f.color ?? '#868e96', icon: iconPath(f.icon) }));
-  const current = replacements(store);
+  // Replacements by a category that no longer exists count as kept.
+  const current = Object.fromEntries(Object.entries(replacements(store)).filter(([, target]) => isBuiltIn(target) || store.get(target, 'poiFolder')));
   const counts = new Map<string, number>();
   for (const p of store.list('poi')) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
 

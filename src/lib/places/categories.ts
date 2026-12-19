@@ -76,8 +76,8 @@ export function categoryInfo(store: TripStore, t: typeof translate, id: string):
 
 /** Every category the trip uses: built-in ones it didn't replace, then custom ones in the order they were made. */
 export function allCategories(store: TripStore, t: typeof translate): CategoryInfo[] {
-  const replaced = replacements(store);
-  const ids = [...POI_CATEGORY_ORDER.filter((id) => !replaced[id]), ...customCategories(store).map((f) => f.id)];
+  // A built-in category whose replacement no longer exists is shown again, with the places that fall back to it.
+  const ids = [...POI_CATEGORY_ORDER.filter((id) => resolveCategory(store, id) === id), ...customCategories(store).map((f) => f.id)];
   // The trip's chosen order first; categories it doesn't list yet keep their default place after.
   const chosen = store.list('trip')[0]?.categoryOrder ?? [];
   const rank = (id: string) => {

@@ -25,7 +25,7 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import type { Poi, PoiStatus } from '../../model/types';
 
-  let { ctx, focus, focusCategory }: { ctx: ModuleContext; focus: (id: string) => void; focusCategory: (id: string) => void } = $props();
+  let { ctx, focus, focusCategory }: { ctx: ModuleContext; focus: (id: string) => void; focusCategory: (id: string, only?: string[]) => void } = $props();
   const { t, commands, selection } = $derived(ctx);
   const store = $derived(ctx.store);
   const selected = $derived(ctx.selection.ids);
@@ -357,7 +357,7 @@
       >
         <Icon d={icons.down} size={12} />
       </button>
-      <button type="button" class="name" onclick={() => (category ? focusCategory(category.id) : toggle(key))}>
+      <button type="button" class="name" onclick={() => (category ? focusCategory(category.id, filtering ? list.map((x) => x.poi.id) : undefined) : toggle(key))}>
         {@render icon()}
         <span class="label">{label}</span>
         <span class="count muted">{list.length}</span>
