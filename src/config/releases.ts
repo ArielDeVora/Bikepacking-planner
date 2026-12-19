@@ -17,6 +17,7 @@ export const RELEASES: Release[] = [
       'Every place now shows up in its category in the Places list, even in a trip with hundreds of them or when the category that replaced Other was deleted. Click a category’s name to select all its places, then “Delete” in the card on the right.',
       'With a filter on (status, “Added by”, search), clicking a category selects only the places the list shows.',
       'A category’s card has “Select its places”: then delete or move them all at once.',
+      'In the Places list, Shift+click selects every place between two, and Cmd/Ctrl+click adds or removes one, like in the trip tree.',
       'Deleting a route whose file came with waypoints now offers to delete those places too (the ones nobody put in a category or gave a status).',
     ],
   },

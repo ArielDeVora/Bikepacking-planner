@@ -155,6 +155,32 @@
     return [...byKey.values()].sort((a, b) => (a.key === unknown ? 1 : b.key === unknown ? -1 : a.name.localeCompare(b.name)));
   });
 
+  // Selection: click focuses one place, Cmd/Ctrl+click adds or removes, Shift+click selects the
+  // places shown between the last one clicked and this one.
+  const shown = $derived.by(() => {
+    const open = (key: string) => searching || !collapsed.has(key);
+    if (byCountry) {
+      if (countryGroups) return countryGroups.flatMap((g) => (open(g.key) ? g.items.slice(0, LIMIT) : [])).map((x) => x.poi.id);
+      return items.slice(0, LIMIT).map((x) => x.poi.id);
+    }
+    return folders.flatMap((f) => (open(f.category.id) ? f.items.slice(0, LIMIT) : [])).map((x) => x.poi.id);
+  });
+  let anchorId: string | null = null;
+
+  function clickPlace(e: MouseEvent, id: string) {
+    if (e.metaKey || e.ctrlKey) {
+      const current = selection.current;
+      selection.set(current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
+      anchorId = id;
+    } else if (e.shiftKey && anchorId && shown.includes(anchorId)) {
+      const [a, b] = [shown.indexOf(anchorId), shown.indexOf(id)].sort((x, y) => x - y);
+      selection.set(shown.slice(a!, b! + 1));
+    } else {
+      anchorId = id;
+      focus(id);
+    }
+  }
+
   /** Flag emoji for a two-letter country code. */
   function flag(code: string): string {
     return /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)) : '';
@@ -299,7 +325,7 @@
     ondrop={byCountry ? undefined : (e) => drop(e, item.category.id)}
     ondragend={endDrag}
   >
-    <button type="button" onclick={() => focus(poi.id)}>
+    <button type="button" onclick={(e) => clickPlace(e, poi.id)}>
       <span class="icon" style:background={item.category.color}><Icon d={item.category.icon} size={11} /></span>
       <span class="label">
         {#if item.approvals >= CROWN_APPROVALS}<span class="crown" title={t('vote.crowned', { n: item.approvals })}>👑</span>{/if}
