@@ -34,6 +34,7 @@
   const shared = $derived(ctx.cloud.shared);
   const hidden = $derived(ctx.visibility.hidden);
 
+  // Rows shown per folder; the folder's count still includes every place.
   const LIMIT = 200;
   let status = $state<PoiStatus | 'all'>('all');
   let author = $state<string>('all');
@@ -105,7 +106,7 @@
   // Folders: built-in categories that have places, and every custom category (unless filtering hides it).
   const folders = $derived.by(() => {
     const byCategory = new Map<string, Item[]>(categories.map((c) => [c.id, []]));
-    for (const item of items.slice(0, LIMIT)) byCategory.get(item.category.id)?.push(item);
+    for (const item of items) byCategory.get(item.category.id)?.push(item);
     for (const list of byCategory.values()) list.sort((a, b) => comparePlaces(a.poi, b.poi));
     return categories
       .map((category) => ({ category, items: byCategory.get(category.id) ?? [] }))
@@ -143,7 +144,7 @@
   const countryGroups = $derived.by((): CountryGroup[] | null => {
     if (!byCountry || !countries) return null;
     const byKey = new Map<string, CountryGroup>();
-    for (const item of items.slice(0, LIMIT)) {
+    for (const item of items) {
       const c = countryOf(item.poi, countries);
       const key = `country:${c.name}`;
       let g = byKey.get(key);
@@ -387,8 +388,11 @@
     {#if !closed}
       {#if list.length}
         <ul class="children">
-          {#each list as item (item.poi.id)}{@render placeRow(item)}{/each}
+          {#each list.slice(0, LIMIT) as item (item.poi.id)}{@render placeRow(item)}{/each}
         </ul>
+        {#if list.length > LIMIT}
+          <p class="muted small empty">{t(category ? 'poi.moreInCategory' : 'poi.more', { n: list.length - LIMIT, total: list.length })}</p>
+        {/if}
       {:else if category?.custom}
         <p class="muted small empty">{t('category.empty')}</p>
       {/if}
@@ -411,6 +415,9 @@
         <ul>
           {#each items.slice(0, LIMIT) as item (item.poi.id)}{@render placeRow(item)}{/each}
         </ul>
+        {#if items.length > LIMIT}
+          <p class="muted small">{t('poi.more', { n: items.length - LIMIT })}</p>
+        {/if}
       {:else}
         <p class="muted small">{t('poi.loadingCountries')}</p>
       {/if}
@@ -423,9 +430,6 @@
       </ul>
     {/if}
   </div>
-  {#if items.length > LIMIT}
-    <p class="muted small">{t('poi.more', { n: items.length - LIMIT })}</p>
-  {/if}
 {:else}
   <p class="muted small">{t('poi.empty')}</p>
 {/if}

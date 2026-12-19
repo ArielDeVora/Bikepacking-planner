@@ -104,6 +104,16 @@ describe('buildImport', () => {
     expect(store.list('stage').sort(compareOrder).map((s) => s.name)).toEqual(['a', 'b', 'y', 'z']);
   });
 
+  it('marks the segments and places of each file with the same import id', () => {
+    commands.run(buildImport(store, [file('one.gpx', [track('A')], 1), file('two.gpx', [track('B')], 1)], opts({ target: 'perFile' })).command);
+    const segs = store.list('segment');
+    const pois = store.list('poi');
+    const of = (name: string) => segs.find((s) => s.name === name)!.importId;
+    expect(of('A')).toBeTruthy();
+    expect(of('A')).not.toBe(of('B'));
+    expect(pois.map((p) => p.importId).sort()).toEqual([of('A'), of('B')].sort());
+  });
+
   it('creates a stage when the trip has none, and skips files with errors', () => {
     store = new TripStore();
     store.apply([trip()], 'load');

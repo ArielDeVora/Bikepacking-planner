@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CommandStack } from '../core/commands';
 import { TripStore } from '../core/store';
-import type { Group, Route, Segment, Stage } from '../model/types';
+import type { Group, Poi, Route, Segment, Stage } from '../model/types';
 import { stage, trip, TRIP_ID } from '../test/fixtures';
 import {
   addRouteCommand,
@@ -11,6 +11,7 @@ import {
   duplicateRouteCommand,
   makeRouteCommand,
   moveTopCommand,
+  routeImportedPlaces,
 } from './route-edits';
 import { ancestorIds, routeSegments, routeStages, segmentsOf, sortedStages, tripChildren, tripSegments } from './tree';
 
@@ -117,6 +118,42 @@ describe('route commands', () => {
     expect(store.get('g')).toBeUndefined();
     commands.undo();
     expect(ids(tripSegments(store))).toEqual(['s1', 's2', 't1']);
+  });
+
+  it('finds the untouched places imported with a route, unless another route uses the same file', () => {
+    const place = (id: string, importId: string, extra: Partial<Poi> = {}) =>
+      ({
+        id,
+        type: 'poi',
+        tripId: TRIP_ID,
+        lngLat: [7, 45],
+        category: 'other',
+        name: id,
+        notes: '',
+        links: [],
+        status: 'idea',
+        createdBy: 'u1',
+        importId,
+        updatedAt: 0,
+        updatedBy: 'u1',
+        deleted: false,
+        ...extra,
+      }) as Poi;
+    store.apply(
+      [
+        { ...store.get('s1', 'segment')!, importId: 'f1' },
+        { ...store.get('s2', 'segment')!, importId: 'f2' },
+        { ...store.get('t1', 'segment')!, importId: 'f2' },
+        place('p1', 'f1'),
+        place('p2', 'f1', { category: 'camp' }),
+        place('p3', 'f1', { status: 'mustSee' }),
+        place('p4', 'f2'),
+        place('p5', 'other-file'),
+      ],
+      'load',
+    );
+    expect(ids(routeImportedPlaces(store, 'r'))).toEqual(['p1']);
+    expect(routeImportedPlaces(store, 'nothing')).toEqual([]);
   });
 
   it('duplicates a route with its stages, groups and segments', () => {

@@ -11,7 +11,7 @@ A trip can hold several **routes**: different ways of doing it, such as the plan
 - **Route card**: name, source (who made it), link, colour, notes, stats, GPX export of the whole route, OSM places along it, comments, and:
   - **Duplicate**: copies the route with all its stages, groups and segments, right after it. Change the copy to try a variant; the original stays as it is.
   - **Remove route**: keeps its stages in the trip, where the route was.
-  - **Delete route and stages**: deletes everything in it (undo brings it back).
+  - **Delete route and stages**: deletes everything in it (undo brings it back). If the route's files came with waypoints, a notice then offers to delete those places too: the ones still in Other with no status, and only when no other route uses the same file. Each import marks a file's segments and places with the same `importId` (`routeImportedPlaces` in `src/lib/route-edits.ts`).
 - **Colour**: a route's colour is used for its bike and walk segments instead of the stage colours, so routes are easy to tell apart. A group's or segment's own colour still wins. The × goes back to the stage colours.
 - **Map, profile**: selecting a route highlights all its segments; the elevation profile then shows the whole route. With a stage or segment of a route selected, the profile has a **Route** button too.
 - Stage menus (move segments to a stage, import into a stage) show stages as "Route › Stage".

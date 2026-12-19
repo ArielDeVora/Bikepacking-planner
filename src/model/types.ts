@@ -122,6 +122,8 @@ export interface Segment extends BaseEntity {
   notes: string;
   mode: TravelMode;
   geomType: GeometryType;
+  /** Shared by the segments and places that came from the same imported file. */
+  importId?: string;
   anchors: Anchor[];
   /** One entry per pair of consecutive anchors. */
   legs: Leg[];
@@ -181,6 +183,8 @@ export interface Poi extends BaseEntity {
   suggestedBy?: string;
   followerId?: string;
   osm?: OsmRef;
+  /** Shared by the segments and places that came from the same imported file. */
+  importId?: string;
   /** Older data: the folder it was put in, turned into its category when loaded. */
   folderId?: string;
   /** Position in its category's folder, once someone dragged it there (else sorted by name). */

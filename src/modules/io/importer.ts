@@ -108,6 +108,7 @@ export function buildImport(store: TripStore, files: ParsedFile[], opts: ImportO
 
   for (const file of files) {
     if (file.error || file.backup) continue;
+    const importId = newId();
     const own = opts.target === 'perFile' || (opts.target === 'auto' && file.tracks.length > 1);
     const stageId = file.tracks.length ? (own ? newStage(baseName(file.name)) : sharedStage()) : undefined;
 
@@ -127,6 +128,7 @@ export function buildImport(store: TripStore, files: ParsedFile[], opts: ImportO
           notes: '',
           mode: opts.mode,
           geomType: 'imported',
+          importId,
           ...geometry,
         }),
       );
@@ -179,6 +181,7 @@ export function buildImport(store: TripStore, files: ParsedFile[], opts: ImportO
           links: w.links,
           status: 'idea',
           createdBy: opts.userId,
+          importId,
         }),
       );
     }

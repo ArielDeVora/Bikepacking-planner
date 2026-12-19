@@ -23,11 +23,11 @@
     type StageChild,
     type TripChild,
   } from '../../lib/tree';
-  import { addRouteCommand, addStageCommand, deleteRouteCommand, dissolveRouteCommand, moveTopCommand } from '../../lib/route-edits';
+  import { addRouteCommand, addStageCommand, dissolveRouteCommand, moveTopCommand } from '../../lib/route-edits';
   import type { Entity, Group, Route, Segment, Stage, Trip } from '../../model/types';
   import { untrack } from 'svelte';
   import { editedAt, editedBy } from '../../model/edited';
-  import { deleteStage } from './actions';
+  import { deleteRoute, deleteStage } from './actions';
   import { visibleIds, type TreeNode } from './filter';
 
   let { ctx }: { ctx: ModuleContext } = $props();
@@ -585,7 +585,7 @@
                 icon={icons.trash}
                 label={t('tree.delete')}
                 size={14}
-                onclick={() => commands.run(deleteRouteCommand(store, child.id, t('cmd.deleteRoute')))}
+                onclick={() => deleteRoute(ctx, child.id)}
               />
             </span>
           </div>

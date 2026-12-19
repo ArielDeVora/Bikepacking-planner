@@ -4,7 +4,7 @@ import type { TripStore } from '../core/store';
 import { copyGeometry } from '../model/edit-ops';
 import { newId } from '../model/ids';
 import { keyBetween } from '../model/order';
-import type { Group, Route, Segment, Stage } from '../model/types';
+import type { Group, Poi, Route, Segment, Stage } from '../model/types';
 import { inRoute, routeStages, sortedStages, tripChildren, type TripChild } from './tree';
 
 /** Commands for routes (a level above stages) and for moving stages between routes. */
@@ -112,6 +112,19 @@ export function deleteRouteCommand(store: TripStore, routeId: string, label: str
     ...[...stageIds].map((id) => store.get(id, 'stage')!),
   ];
   return { label, changes: [...inside.map((e) => edits.remove(store, e.id)), edits.remove(store, routeId)] };
+}
+
+/**
+ * Places imported from the same files as the route's segments, when no segment outside the route
+ * came from those files. Places someone gave a category or a status are left out.
+ */
+export function routeImportedPlaces(store: TripStore, routeId: string): Poi[] {
+  const stageIds = new Set(routeStages(store, routeId).map((s) => s.id));
+  const imports = new Set<string>();
+  for (const s of store.list('segment', (s) => stageIds.has(s.stageId))) if (s.importId) imports.add(s.importId);
+  for (const s of store.list('segment', (s) => !stageIds.has(s.stageId))) if (s.importId) imports.delete(s.importId);
+  if (!imports.size) return [];
+  return store.list('poi', (p) => !!p.importId && imports.has(p.importId) && p.category === 'other' && p.status === 'idea');
 }
 
 /**

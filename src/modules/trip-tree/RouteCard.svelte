@@ -1,7 +1,8 @@
 <script lang="ts">
   import { edits } from '../../core/commands';
   import type { ModuleContext } from '../../core/module';
-  import { deleteRouteCommand, dissolveRouteCommand, duplicateRouteCommand } from '../../lib/route-edits';
+  import { dissolveRouteCommand, duplicateRouteCommand } from '../../lib/route-edits';
+  import { deleteRoute } from './actions';
   import type { Route } from '../../model/types';
 
   let { id, ctx }: { id: string; ctx: ModuleContext } = $props();
@@ -35,8 +36,9 @@
   }
 
   function remove() {
-    commands.run(deleteRouteCommand(store, id, t('cmd.deleteRoute')));
-    selection.clear();
+    const sel = selection;
+    deleteRoute(ctx, id);
+    sel.clear();
   }
 
   const safeUrl = (url: string | undefined) => (url && /^https?:\/\//i.test(url) ? url : null);

@@ -11,6 +11,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-19',
+    title: 'Clearing out imported places',
+    items: [
+      'Every place now shows up in its category in the Places list, even in a trip with hundreds of them. Click a category’s name to select all its places, then “Delete” in the card on the right.',
+      'Deleting a route whose file came with waypoints now offers to delete those places too (the ones nobody put in a category or gave a status).',
+    ],
+  },
+  {
     id: '2026-11-22',
     title: 'Comments from followers',
     items: [
