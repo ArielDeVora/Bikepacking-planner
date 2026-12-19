@@ -41,6 +41,11 @@
     commands.run({ label: t('cmd.editCategory'), changes: [edits.update<PoiFolder>(store, id, patch)], mergeKey: `poiFolder:${id}:${field}` });
   }
 
+  /** Its places as a selection, to delete or move them together from the selection card. */
+  function selectPlaces() {
+    selection.set(categoryPlaces(store, id).map((p) => p.id));
+  }
+
   function remove() {
     commands.run(deleteCategoryCommand(store, id, t('cmd.deleteCategory')));
     selection.clear();
@@ -93,6 +98,9 @@
   </div>
 
   <div class="actions">
+    {#if count}
+      <button type="button" class="btn" title={t('category.selectPlacesHint')} onclick={selectPlaces}>{t('category.selectPlaces', { n: count })}</button>
+    {/if}
     <button type="button" class="btn danger" title={t('category.deleteHint')} onclick={remove}>{t('category.delete')}</button>
     <span class="muted small">{t('category.deleteHint')}</span>
   </div>

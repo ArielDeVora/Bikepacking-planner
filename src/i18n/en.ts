@@ -424,6 +424,8 @@ export const en = {
   'category.empty': 'Empty: drag places here.',
   'category.dragRow': 'Drag to change the order of the categories',
   'category.dragHint': 'Drag to put it elsewhere in the list, or onto another category',
+  'category.selectPlaces': 'Select its {n} places',
+  'category.selectPlacesHint': 'Then delete them together from the card that opens.',
   'category.delete': 'Delete category',
   'category.deleteHint': 'Its places go to “Other”.',
   'category.custom': 'Your categories',
